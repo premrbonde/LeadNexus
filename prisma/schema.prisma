@@ -1,0 +1,118 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  SALES
+  SUPPORT
+  MANAGER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum LeadStage {
+  NEW
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+enum Channel {
+  EMAIL
+  WHATSAPP
+  INSTAGRAM
+  WEBSITE
+  MESSENGER
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  name          String
+  avatar        String?
+  role          Role           @default(SALES)
+  status        String         @default("Offline")
+  conversations Conversation[] @relation("AssignedOwner")
+  activities    Activity[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Company {
+  id            String         @id @default(uuid())
+  name          String
+  industry      String
+  website       String?
+  conversations Conversation[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model Conversation {
+  id          String      @id @default(uuid())
+  channel     Channel
+  priority    Priority    @default(MEDIUM)
+  status      LeadStage   @default(NEW)
+  customerName String
+  customerEmail String
+  customerPhone String?
+  customerAvatar String?
+  aiSummary   String?     @db.Text
+  notes       String[]    // Array of note strings
+  companyId   String?
+  company     Company?    @relation(fields: [companyId], references: [id])
+  ownerId     String?
+  owner       User?       @relation("AssignedOwner", fields: [ownerId], references: [id])
+  messages    Message[]
+  activities  Activity[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         String       // "customer", "agent", "system"
+  text           String       @db.Text
+  timestamp      DateTime     @default(now())
+}
+
+model Activity {
+  id             String        @id @default(uuid())
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id])
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id])
+  action         String
+  timestamp      DateTime      @default(now())
+}
+
+model Automation {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isActive    Boolean  @default(true)
+  steps       Json     // Visual flowchart step definitions
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Integration {
+  id        String   @id @default(uuid())
+  name      String   // "Gmail", "WhatsApp Business", etc.
+  type      Channel
+  connected Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}

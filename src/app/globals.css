@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #E76F24;
+  --color-secondary: #A7967D;
+  --color-darkbrown: #4A3A2A;
+  --color-brand-bg: #FAFAF8;
+  --color-brand-card: #FFFFFF;
+  --color-brand-text: #1E1E1E;
+  --color-brand-secondary: #6F6F6F;
+  --color-brand-border: #ECEAE6;
+  --color-brand-hover: #F6F2EC;
+  --color-brand-success: #3E8E41;
+  --color-brand-warning: #D97706;
+  --color-brand-danger: #D14343;
+
+  --font-sans: var(--font-inter), sans-serif;
+  --font-display: var(--font-outfit), sans-serif;
+
+  --radius-brand: 16px;
+  --radius-brand-lg: 20px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --background: #FAFAF8;
+  --foreground: #1E1E1E;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Custom scrollbar to match Attio/Linear aesthetics */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ECEAE6;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A7967D;
 }
